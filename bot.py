@@ -11,8 +11,8 @@ from telegram.ext import (
     filters
 )
 
-import os
 TOKEN = os.getenv("BOT_TOKEN")
+TWELVE_DATA_API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
         ["Анализировать рынок"],
