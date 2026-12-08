@@ -131,6 +131,8 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"💪 Күчү: {result['strength']}\n"
             f"RSI: {result['rsi']}\n"
             f"ADX: {result['adx']}"
+        f"Support: {result['support']}\n"
+        f"Resistance: {result['resistance']}\n"
         )
 
     elif text == "Назад":
