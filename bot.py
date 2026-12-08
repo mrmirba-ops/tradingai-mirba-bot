@@ -66,11 +66,21 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if text == "Анализировать рынок":
         keyboard = [
-            ["EUR/USD", "GBP/USD"],
-            ["USD/JPY", "AUD/USD"],
-            ["BTC/USDT"],
-            ["Назад"]
-        ]
+    ["EUR/JPY", "EUR/GBP"],
+    ["EUR/CHF", "EUR/CAD"],
+    ["EUR/AUD", "EUR/NZD"],
+    ["GBP/JPY", "GBP/CHF"],
+    ["GBP/CAD", "GBP/AUD"],
+    ["GBP/NZD", "AUD/JPY"],
+    ["AUD/CAD", "AUD/CHF"],
+    ["AUD/NZD", "CAD/JPY"],
+    ["CHF/JPY", "NZD/JPY"],
+    ["EUR/USD", "USD/JPY"],
+    ["USD/CHF", "USD/CAD"],
+    ["AUD/USD", "NZD/USD"],
+    ["XAU/USD"],
+    ["Назад"]
+]
         reply_markup = ReplyKeyboardMarkup(
             keyboard,
             resize_keyboard=True
@@ -80,7 +90,15 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=reply_markup
         )
 
-    elif text in ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "BTC/USDT"]:
+    elif text in [
+    "EUR/JPY", "EUR/GBP", "EUR/CHF", "EUR/CAD",
+    "EUR/AUD", "EUR/NZD", "GBP/JPY", "GBP/CHF",
+    "GBP/CAD", "GBP/AUD", "GBP/NZD", "AUD/JPY",
+    "AUD/CAD", "AUD/CHF", "AUD/NZD", "CAD/JPY",
+    "CHF/JPY", "NZD/JPY", "EUR/USD", "USD/JPY",
+    "USD/CHF", "USD/CAD", "AUD/USD", "NZD/USD",
+    "XAU/USD"
+]:
         await update.message.reply_text("📊 Маалымат жүктөлүүдө...")
         df = get_market_data(text)
 
