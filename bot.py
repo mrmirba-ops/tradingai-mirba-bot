@@ -20,7 +20,7 @@ def get_market_data(symbol):
 
     params = {
         "symbol": symbol,
-        "interval": "5min",
+        "interval": "1min",
         "outputsize": 200,
         "apikey": TWELVE_DATA_API_KEY
     }
@@ -61,46 +61,63 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+
 async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text
 
+    assets = [
+        "EUR/JPY", "EUR/GBP", "EUR/CHF", "EUR/CAD",
+        "EUR/AUD", "EUR/NZD", "GBP/JPY", "GBP/CHF",
+        "GBP/CAD", "GBP/AUD", "GBP/NZD", "AUD/JPY",
+        "AUD/CAD", "AUD/CHF", "AUD/NZD", "CAD/JPY",
+        "CHF/JPY", "NZD/JPY", "EUR/USD", "USD/JPY",
+        "USD/CHF", "USD/CAD", "AUD/USD", "NZD/USD",
+        "XAU/USD"
+    ]
+
     if text == "Анализировать рынок":
         keyboard = [
-    ["EUR/JPY", "EUR/GBP"],
-    ["EUR/CHF", "EUR/CAD"],
-    ["EUR/AUD", "EUR/NZD"],
-    ["GBP/JPY", "GBP/CHF"],
-    ["GBP/CAD", "GBP/AUD"],
-    ["GBP/NZD", "AUD/JPY"],
-    ["AUD/CAD", "AUD/CHF"],
-    ["AUD/NZD", "CAD/JPY"],
-    ["CHF/JPY", "NZD/JPY"],
-    ["EUR/USD", "USD/JPY"],
-    ["USD/CHF", "USD/CAD"],
-    ["AUD/USD", "NZD/USD"],
-    ["XAU/USD"],
-    ["Назад"]
-]
-        reply_markup = ReplyKeyboardMarkup(
-            keyboard,
-            resize_keyboard=True
-        )
+            ["EUR/JPY", "EUR/GBP"],
+            ["EUR/CHF", "EUR/CAD"],
+            ["EUR/AUD", "EUR/NZD"],
+            ["GBP/JPY", "GBP/CHF"],
+            ["GBP/CAD", "GBP/AUD"],
+            ["GBP/NZD", "AUD/JPY"],
+            ["AUD/CAD", "AUD/CHF"],
+            ["AUD/NZD", "CAD/JPY"],
+            ["CHF/JPY", "NZD/JPY"],
+            ["EUR/USD", "USD/JPY"],
+            ["USD/CHF", "USD/CAD"],
+            ["AUD/USD", "NZD/USD"],
+            ["XAU/USD"],
+            ["Назад"]
+        ]
         await update.message.reply_text(
             "Выберите актив:",
-            reply_markup=reply_markup
+            reply_markup=ReplyKeyboardMarkup(
+                keyboard, resize_keyboard=True
+            )
         )
 
-    elif text in [
-    "EUR/JPY", "EUR/GBP", "EUR/CHF", "EUR/CAD",
-    "EUR/AUD", "EUR/NZD", "GBP/JPY", "GBP/CHF",
-    "GBP/CAD", "GBP/AUD", "GBP/NZD", "AUD/JPY",
-    "AUD/CAD", "AUD/CHF", "AUD/NZD", "CAD/JPY",
-    "CHF/JPY", "NZD/JPY", "EUR/USD", "USD/JPY",
-    "USD/CHF", "USD/CAD", "AUD/USD", "NZD/USD",
-    "XAU/USD"
-]:
+    elif text in assets:
+        context.user_data["symbol"] = text
+        keyboard = [["3 мүнөт", "5 мүнөт"], ["Назад"]]
+        await update.message.reply_text(
+            f"Актив: {text}\nЭкспирацияны тандаңыз:",
+            reply_markup=ReplyKeyboardMarkup(
+                keyboard, resize_keyboard=True
+            )
+        )
+
+    elif text in ["3 мүнөт", "5 мүнөт"]:
+        symbol = context.user_data.get("symbol")
+
+        if not symbol:
+            await update.message.reply_text("Адегенде активди тандаңыз.")
+            return
+
         await update.message.reply_text("📊 Маалымат жүктөлүүдө...")
-        df = get_market_data(text)
+        df = get_market_data(symbol)
 
         if df is None or len(df) < 200:
             await update.message.reply_text("Маалымат алынган жок.")
@@ -108,7 +125,8 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         result = analysis.analyze_market(df)
         await update.message.reply_text(
-            f"📈 Актив: {text}\n"
+            f"📈 Актив: {symbol}\n"
+            f"⏱ Экспирация: {text}\n"
             f"🔔 Сигнал: {result['signal']}\n"
             f"💪 Күчү: {result['strength']}\n"
             f"RSI: {result['rsi']}\n"
@@ -117,7 +135,7 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     elif text == "Назад":
         await update.message.reply_text("Башкы менюга кайтыңыз.")
-def main():
+
     logging.basicConfig(
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
         level=logging.INFO
