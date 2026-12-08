@@ -50,7 +50,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ["О боте"]
     ]
 
-        reply_markup = ReplyKeyboardMarkup(
+    reply_markup = ReplyKeyboardMarkup(
         keyboard,
         resize_keyboard=True
     )
