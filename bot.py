@@ -1,4 +1,5 @@
 import logging
+import os
 import analysis
 
 from telegram import Update, ReplyKeyboardMarkup
@@ -80,7 +81,15 @@ def main():
         MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler)
     )
 
-    app.run_polling()
+    port = int(os.environ.get("PORT", 10000))
+    url = os.environ.get("RENDER_EXTERNAL_URL")
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        url_path=TOKEN,
+        webhook_url=f"{url}/{TOKEN}"
+    )
 
 
 if __name__ == "__main__":
