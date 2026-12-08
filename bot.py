@@ -50,15 +50,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ["О боте"]
     ]
 
-    reply_markup = ReplyKeyboardMarkup(
+        reply_markup = ReplyKeyboardMarkup(
         keyboard,
         resize_keyboard=True
     )
 
-    
-    "Добро пожаловать в TradingAI Mirba!\n\nВыберите действие:",
-    reply_markup=reply_markup
-)
+    await update.message.reply_text(
+        "Добро пожаловать в TradingAI Mirba!\n\nВыберите действие:",
+        reply_markup=reply_markup
+    )
+
+
 async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text
 
