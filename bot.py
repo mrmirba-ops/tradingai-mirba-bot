@@ -1,6 +1,7 @@
 import logging
 import os
 import analysis
+import requests
 
 from telegram import Update, ReplyKeyboardMarkup
 from telegram.ext import (
