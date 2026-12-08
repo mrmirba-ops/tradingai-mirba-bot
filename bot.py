@@ -1,0 +1,87 @@
+import logging
+import analysis
+
+from telegram import Update, ReplyKeyboardMarkup
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    MessageHandler,
+    ContextTypes,
+    filters
+)
+
+import os
+TOKEN = os.getenv("BOT_TOKEN")
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [
+        ["Анализировать рынок"],
+        ["О боте"]
+    ]
+
+    reply_markup = ReplyKeyboardMarkup(
+        keyboard,
+        resize_keyboard=True
+    )
+
+    update.message.reply_text(
+        "Добро пожаловать в TradingAI Mirba!\n\nВыберите действие:",
+        reply_markup=reply_markup
+    )
+async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.message.text
+
+    if text == "Анализировать рынок":
+        keyboard = [
+            ["EUR/USD", "GBP/USD"],
+            ["USD/JPY", "AUD/USD"],
+            ["BTC/USDT"],
+            ["Назад"]
+        ]
+
+        reply_markup = ReplyKeyboardMarkup(
+            keyboard,
+            resize_keyboard=True
+        )
+
+        await update.message.reply_text(
+            "Выберите актив:",
+            reply_markup=reply_markup
+        )
+
+    elif text in ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "BTC/USDT"]:
+        await update.message.reply_text(
+            f"Выбран актив: {text}\n"
+            "Реальные рыночные данные пока не подключены. "
+            "Сигнал временно недоступен."
+        )
+
+    elif text == "О боте":
+        await update.message.reply_text(
+            "TradingAI Mirba — бот для анализа рынка.\n"
+            "Автоматические сделки не выполняются."
+        )
+
+    else:
+        await update.message.reply_text(
+            "Пожалуйста, используйте кнопки меню."
+        )
+
+
+def main():
+    logging.basicConfig(
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        level=logging.INFO
+    )
+
+    app = ApplicationBuilder().token(TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(
+        MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler)
+    )
+
+    app.run_polling()
+
+
+if __name__ == "__main__":
+    main()
