@@ -55,7 +55,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         resize_keyboard=True
     )
 
-    await update.message.reply_text(
+    
     "Добро пожаловать в TradingAI Mirba!\n\nВыберите действие:",
     reply_markup=reply_markup
 )
@@ -69,30 +69,24 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ["BTC/USDT"],
             ["Назад"]
         ]
-
         reply_markup = ReplyKeyboardMarkup(
             keyboard,
             resize_keyboard=True
         )
-
         await update.message.reply_text(
             "Выберите актив:",
             reply_markup=reply_markup
         )
 
-        elif text in ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "BTC/USDT"]:
+    elif text in ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "BTC/USDT"]:
         await update.message.reply_text("📊 Маалымат жүктөлүүдө...")
-
         df = get_market_data(text)
 
         if df is None or len(df) < 200:
-            await update.message.reply_text(
-                "Маалымат алынган жок. Кийин кайра аракет кыл."
-            )
+            await update.message.reply_text("Маалымат алынган жок.")
             return
 
         result = analysis.analyze_market(df)
-
         await update.message.reply_text(
             f"📈 Актив: {text}\n"
             f"🔔 Сигнал: {result['signal']}\n"
@@ -100,24 +94,9 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"RSI: {result['rsi']}\n"
             f"ADX: {result['adx']}"
         )
-        await update.message.reply_text(
-            f"Выбран актив: {text}\n"
-            "Реальные рыночные данные пока не подключены. "
-            "Сигнал временно недоступен."
-        )
 
-    elif text == "О боте":
-        await update.message.reply_text(
-            "TradingAI Mirba — бот для анализа рынка.\n"
-            "Автоматические сделки не выполняются."
-        )
-
-    else:
-        await update.message.reply_text(
-            "Пожалуйста, используйте кнопки меню."
-        )
-
-
+    elif text == "Назад":
+        await update.message.reply_text("Башкы менюга кайтыңыз.")
 def main():
     logging.basicConfig(
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
