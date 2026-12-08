@@ -2,6 +2,7 @@ import logging
 import os
 import analysis
 import requests
+import pandas as pd
 
 from telegram import Update, ReplyKeyboardMarkup
 from telegram.ext import (
@@ -14,6 +15,35 @@ from telegram.ext import (
 
 TOKEN = os.getenv("BOT_TOKEN")
 TWELVE_DATA_API_KEY = os.getenv("TWELVE_DATA_API_KEY")
+def get_market_data(symbol):
+    url = "https://api.twelvedata.com/time_series"
+
+    params = {
+        "symbol": symbol,
+        "interval": "5min",
+        "outputsize": 200,
+        "apikey": TWELVE_DATA_API_KEY
+    }
+
+    response = requests.get(url, params=params, timeout=20)
+    data = response.json()
+
+    if "values" not in data:
+        logging.error("Twelve Data error: %s", data)
+        return None
+
+    df = pd.DataFrame(data["values"])
+
+    for column in ["open", "high", "low", "close"]:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+
+    df["volume"] = pd.to_numeric(
+        df.get("volume", 0), errors="coerce"
+    )
+
+    df = df.sort_values("datetime").reset_index(drop=True)
+
+    return df
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
         ["Анализировать рынок"],
