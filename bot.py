@@ -137,7 +137,7 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     elif text == "Назад":
         await update.message.reply_text("Башкы менюга кайтыңыз.")
-
+def main():
     logging.basicConfig(
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
         level=logging.INFO
