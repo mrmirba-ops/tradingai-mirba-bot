@@ -4,7 +4,7 @@ import ta
 
 
 def candle_patterns(df):
-    def find_support_resistance(df, period=50):
+def find_support_resistance(df, period=50):
     recent = df.tail(period)
 
     support = float(recent["low"].min())
