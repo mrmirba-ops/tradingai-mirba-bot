@@ -1,9 +1,50 @@
+
 import pandas as pd
-import numpy as np
 import ta
 
 
 def candle_patterns(df):
+    patterns = []
+
+    if len(df) < 3:
+        return patterns
+
+    o = df["open"]
+    c = df["close"]
+    h = df["high"]
+    l = df["low"]
+
+    # Bullish Engulfing
+    if (
+        c.iloc[-2] < o.iloc[-2]
+        and c.iloc[-1] > o.iloc[-1]
+        and o.iloc[-1] <= c.iloc[-2]
+        and c.iloc[-1] >= o.iloc[-2]
+    ):
+        patterns.append("Bullish Engulfing")
+
+    # Bearish Engulfing
+    if (
+        c.iloc[-2] > o.iloc[-2]
+        and c.iloc[-1] < o.iloc[-1]
+        and o.iloc[-1] >= c.iloc[-2]
+        and c.iloc[-1] <= o.iloc[-2]
+    ):
+        patterns.append("Bearish Engulfing")
+
+    body = abs(c.iloc[-1] - o.iloc[-1])
+    lower_wick = min(o.iloc[-1], c.iloc[-1]) - l.iloc[-1]
+    upper_wick = h.iloc[-1] - max(o.iloc[-1], c.iloc[-1])
+
+    if body > 0 and lower_wick >= body * 2:
+        patterns.append("Bullish Pin Bar")
+
+    if body > 0 and upper_wick >= body * 2:
+        patterns.append("Bearish Pin Bar")
+
+    return patterns
+
+
 def find_support_resistance(df, period=50):
     recent = df.tail(period)
 
@@ -14,6 +55,8 @@ def find_support_resistance(df, period=50):
         "support": round(support, 5),
         "resistance": round(resistance, 5)
     }
+
+
 def analyze_market(df):
 
     required = {"open", "high", "low", "close", "volume"}
@@ -96,6 +139,7 @@ def analyze_market(df):
             bullish += 10
         elif bearish > bullish:
             bearish += 10
+
     levels = find_support_resistance(df)
     patterns = candle_patterns(df)
 
@@ -123,7 +167,7 @@ def analyze_market(df):
         signal = "WAIT"
         strength = max(bullish, bearish)
 
-        return {
+    return {
         "signal": signal,
         "strength": min(strength, 100),
         "bullish_score": bullish,
